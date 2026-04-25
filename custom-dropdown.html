@@ -1,0 +1,200 @@
+s<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Custom Dropdown</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #f5f6f8;
+    }
+
+    .dropdown {
+      position: relative;
+      width: 320px;
+      user-select: none;
+    }
+
+    /* ── Trigger ──────────────────────────────────── */
+    .dropdown-trigger {
+      width: 100%;
+      padding: 16px 20px;
+      background: #fff;
+      border: 2px solid #1a1a1a;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      transition: border-color .2s, box-shadow .2s, border-radius .18s;
+      outline: none;
+    }
+    .dropdown-trigger:hover { border-color: #444; }
+
+    .dropdown.open .dropdown-trigger {
+      border-bottom-left-radius: 0;
+      border-bottom-right-radius: 0;
+      border-bottom-color: #e5e7eb;
+      box-shadow: 0 0 0 3px rgba(0,0,0,.07);
+    }
+
+    .trigger-text {
+      font-size: 18px;
+      font-weight: 500;
+      color: #1a1a1a;
+    }
+
+    .trigger-arrow {
+      font-size: 17px;
+      font-weight: 700;
+      color: #1a1a1a;
+      line-height: 1;
+      transition: transform .2s;
+      flex-shrink: 0;
+    }
+    .dropdown.open .trigger-arrow { transform: scaleY(-1); }
+
+    /* ── List ─────────────────────────────────────── */
+    .dropdown-list {
+      position: absolute;
+      top: calc(100% - 2px);
+      left: 0;
+      width: 100%;
+      background: #fff;
+      border: 2px solid #1a1a1a;
+      border-top: none;
+      border-bottom-left-radius: 14px;
+      border-bottom-right-radius: 14px;
+      overflow: hidden;
+      z-index: 50;
+      opacity: 0;
+      transform: translateY(-8px);
+      pointer-events: none;
+      transition: opacity .18s ease, transform .18s ease;
+    }
+    .dropdown.open .dropdown-list {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: all;
+    }
+
+    /* ── Option ───────────────────────────────────── */
+    .dropdown-option {
+      padding: 16px 20px;
+      font-size: 18px;
+      font-weight: 500;
+      color: #1a1a1a;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      border-bottom: 1.5px solid #e5e7eb;
+      transition: background .12s;
+    }
+    .dropdown-option:last-child { border-bottom: none; }
+    .dropdown-option:hover { background: #f5f6f8; }
+
+    /* Checkmark circle */
+    .check-icon {
+      width: 26px;
+      height: 26px;
+      background: #1a1a1a;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      opacity: 0;
+      transform: scale(.4);
+      transition: opacity .15s, transform .2s cubic-bezier(.34,1.56,.64,1);
+    }
+    .dropdown-option.selected .check-icon {
+      opacity: 1;
+      transform: scale(1);
+    }
+    .check-icon svg {
+      width: 13px; height: 10px;
+      fill: none;
+      stroke: #fff;
+      stroke-width: 2.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+  </style>
+</head>
+<body>
+
+<div class="dropdown" id="dropdown">
+  <button class="dropdown-trigger" id="trigger" aria-haspopup="listbox" aria-expanded="false">
+    <span class="trigger-text" id="trigger-text">Select an Item</span>
+    <span class="trigger-arrow">&#8964;</span>
+  </button>
+
+  <ul class="dropdown-list" id="dropdown-list" role="listbox">
+    <li class="dropdown-option" data-value="first"  role="option">First Item  <span class="check-icon"><svg viewBox="0 0 13 10"><polyline points="1.5,5 5,8.5 11.5,1.5"/></svg></span></li>
+    <li class="dropdown-option" data-value="second" role="option">Second Item <span class="check-icon"><svg viewBox="0 0 13 10"><polyline points="1.5,5 5,8.5 11.5,1.5"/></svg></span></li>
+    <li class="dropdown-option" data-value="third"  role="option">Third Item  <span class="check-icon"><svg viewBox="0 0 13 10"><polyline points="1.5,5 5,8.5 11.5,1.5"/></svg></span></li>
+    <li class="dropdown-option" data-value="fourth" role="option">Fourth Item <span class="check-icon"><svg viewBox="0 0 13 10"><polyline points="1.5,5 5,8.5 11.5,1.5"/></svg></span></li>
+    <li class="dropdown-option" data-value="fifth"  role="option">Fifth Item  <span class="check-icon"><svg viewBox="0 0 13 10"><polyline points="1.5,5 5,8.5 11.5,1.5"/></svg></span></li>
+  </ul>
+</div>
+
+<script>
+  const dropdown    = document.getElementById('dropdown');
+  const trigger     = document.getElementById('trigger');
+  const triggerText = document.getElementById('trigger-text');
+  const options     = document.querySelectorAll('.dropdown-option');
+
+  // Toggle open/close
+  trigger.addEventListener('click', () => {
+    const isOpen = dropdown.classList.toggle('open');
+    trigger.setAttribute('aria-expanded', String(isOpen));
+  });
+
+  // Select an option
+  options.forEach(option => {
+    option.addEventListener('click', () => {
+      // Highlight selected
+      options.forEach(o => o.classList.remove('selected'));
+      option.classList.add('selected');
+
+      // Update trigger text (first text node only)
+      const label = option.childNodes[0].textContent.trim();
+      triggerText.textContent = label;
+
+      // Close
+      dropdown.classList.remove('open');
+      trigger.setAttribute('aria-expanded', 'false');
+    });
+  });
+
+  // Close on outside click
+  document.addEventListener('click', e => {
+    if (!dropdown.contains(e.target)) {
+      dropdown.classList.remove('open');
+      trigger.setAttribute('aria-expanded', 'false');
+    }
+  });
+
+  // Close on Escape
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      dropdown.classList.remove('open');
+      trigger.setAttribute('aria-expanded', 'false');
+      trigger.focus();
+    }
+  });
+</script>
+</body>
+</html>
